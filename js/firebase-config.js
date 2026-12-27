@@ -1,7 +1,7 @@
 /* إعدادات الويب العامة لمشروع Firebase (ليست سرية؛ الحماية في firestore.rules).
    لا تضع هنا أي مفتاح Service Account أبدًا. */
 export const firebaseConfig = {
-  apiKey: "AIzaSyAUOiyGcoiPLl7nk_RLXSTNJqGlsiRKNsc",
+  apiKey: "AIzaSyAUOiyGcoiPLl7nk_RLXSTNJgqLsiRKNsc",
   authDomain: "masar-f32e6.firebaseapp.com",
   projectId: "masar-f32e6",
   storageBucket: "masar-f32e6.firebasestorage.app",
