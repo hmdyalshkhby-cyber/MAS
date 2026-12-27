@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.2.0/firebase-auth.js";
-import { getFirestore, doc, getDocFromServer } from "https://www.gstatic.com/firebasejs/12.2.0/firebase-firestore.js";
+import { getFirestore, doc, getDocFromServer, setDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.2.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig);
@@ -11,12 +11,22 @@ export const currentUser = () => new Promise((resolve) => {
   const stop = onAuthStateChanged(auth, (u) => { stop(); resolve(u); });
 });
 
-/* يعيد {role, ...} إن كان الحساب مصرحًا ومفعّلًا، وإلا null. القراءة من الخادم دائمًا. */
+/* أي حساب Google جديد يُسجَّل طالبًا تلقائيًا. الحساب الموقوف يعيد null. */
 export async function getAccess(user) {
   try {
-    const snap = await getDocFromServer(doc(db, "allowedUsers", user.email.toLowerCase()));
-    const d = snap.exists() ? snap.data() : null;
-    return d && d.active === true && ["admin", "student"].includes(d.role) ? d : null;
+    const ref = doc(db, "allowedUsers", user.email.toLowerCase());
+    const snap = await getDocFromServer(ref);
+    const name = (user.displayName || "").slice(0, 100);
+    if (!snap.exists()) {
+      const fresh = { role: "student", active: true, name, lastSeen: serverTimestamp() };
+      await setDoc(ref, fresh);
+      return fresh;
+    }
+    const d = snap.data();
+    if (d.active !== true || !["admin", "student"].includes(d.role)) return null;
+    /* تسجيل آخر دخول؛ فشله لا يمنع فتح المنصة */
+    updateDoc(ref, { lastSeen: serverTimestamp(), name: d.name || name }).catch((e) => console.warn(e.code));
+    return d;
   } catch (e) {
     if (e.code === "permission-denied") return null;
     throw e;
