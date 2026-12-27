@@ -8,7 +8,7 @@
    Any number of options and any number of correct answers are supported.
    ========================================================================== */
 
-const QUIZ_LETTERS = ["أ", "ب", "ج", "د", "هـ", "و", "ز", "ح", "ط", "ي", "ك", "ل", "م", "ن", "س", "ع", "ف", "ص", "ق", "ر"];
+const QUIZ_LETTERS = ["A", "B", "C", "D", "F", "G", "H", "L", "ط", "ي", "ك", "ل", "م", "ن", "س", "ع", "ف", "ص", "ق", "ر"];
 const QUIZ_INSTANT_KEY = "masar_quiz_instant";
 const QUIZ_STATUS = {
   correct: { label: "Correct", badge: "badge-success", icon: "fa-circle-check" },
@@ -27,13 +27,13 @@ class QuizEngine {
    * @param {Object} [opts.meta]     quiz type / section / lecture, saved with the history record
    */
   constructor(opts) {
-    this.questions = shuffleOptionsPreserved(opts.questions);
+    this.source = shuffleOptionsPreserved(opts.questions); // الترتيب الأصلي
     this.mount = opts.mount;
     this.title = opts.title || "اختبار";
     this.storageKey = opts.storageKey || null;
     this.meta = opts.meta || {};
     this.instant = Store.get(QUIZ_INSTANT_KEY, true);
-    this.signature = JSON.stringify(this.questions.map((q) => [q.question, q.options, q.correct]));
+    this.signature = JSON.stringify(this.source.map((q) => [q.question, q.options, q.correct]));
     this.restore();
     // محاولة انتهت لكن تعذر حفظها سابقًا (امتلاء التخزين): نعيد المحاولة
     if (this.finished && this.unsavedAt) this.saveToHistory(this.unsavedAt);
@@ -41,8 +41,20 @@ class QuizEngine {
   }
 
   /* ---------- state ---------- */
+  /* ترتيب عرض الأسئلة: order[موضع العرض] = رقم السؤال الأصلي */
+  applyOrder(order) {
+    this.order = order;
+    this.questions = order.map((i) => this.source[i]);
+  }
+
   reset() {
-    const n = this.questions.length;
+    const n = this.source.length;
+    const order = Array.from({ length: n }, (_, i) => i);
+    for (let i = n - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    this.applyOrder(order);
     this.current = 0;
     this.answers = Array.from({ length: n }, () => []);
     this.checked = new Array(n).fill(false);
@@ -56,6 +68,8 @@ class QuizEngine {
     this.reset();
     const saved = this.storageKey ? Store.get(`${this.storageKey}_attempt`) : null;
     if (!saved || saved.signature !== this.signature) return;
+    // المحاولات المحفوظة قبل الخلط إجاباتها بالترتيب الأصلي
+    this.applyOrder(saved.order || this.source.map((_, i) => i));
     ["current", "answers", "checked", "skipped", "finished", "attemptId", "unsavedAt"].forEach((k) => {
       if (saved[k] !== undefined) this[k] = saved[k];
     });
@@ -63,8 +77,8 @@ class QuizEngine {
 
   persist() {
     if (!this.storageKey) return;
-    const { signature, current, answers, checked, skipped, finished, attemptId, unsavedAt } = this;
-    Store.set(`${this.storageKey}_attempt`, { signature, current, answers, checked, skipped, finished, attemptId, unsavedAt });
+    const { signature, order, current, answers, checked, skipped, finished, attemptId, unsavedAt } = this;
+    Store.set(`${this.storageKey}_attempt`, { signature, order, current, answers, checked, skipped, finished, attemptId, unsavedAt });
   }
 
   correctList(i) {
