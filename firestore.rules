@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function me() { return request.auth.token.email.lower(); }
+    function myDoc() { return /databases/$(database)/documents/allowedUsers/$(me()); }
+    function allowed() {
+      return signedIn() && exists(myDoc()) && get(myDoc()).data.active == true
+        && get(myDoc()).data.role in ['admin', 'student'];
+    }
+    function admin() { return allowed() && get(myDoc()).data.role == 'admin'; }
+
+    match /allowedUsers/{email} {
+      allow get: if signedIn() && (email == me() || admin());
+      allow list: if admin();
+      // المشرف لا يعدّل سجله بنفسه، حتى لا يقفل على نفسه
+      allow create, update: if admin() && email != me() && email == email.lower()
+        && request.resource.data.keys().hasOnly(['role', 'active', 'name'])
+        && request.resource.data.role in ['admin', 'student']
+        && request.resource.data.active is bool;
+      allow delete: if admin() && email != me();
+    }
+
+    match /content/{id} {
+      allow read: if allowed();
+      allow write: if admin();
+    }
+
+    match /results/{id} {
+      allow read: if admin() || (allowed() && resource.data.uid == request.auth.uid);
+      allow create: if allowed()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && id.matches(request.auth.uid + '_.*')
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'title', 'pct', 'finishedAt', 'json'])
+        && request.resource.data.pct is number
+        && request.resource.data.pct >= 0 && request.resource.data.pct <= 100;
+      allow update, delete: if false;
+    }
+  }
+}

@@ -1,0 +1,13 @@
+html.auth-pending body { visibility: hidden; }
+.auth-box { max-width: 420px; margin: 12vh auto; padding: 36px 28px; text-align: center; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); }
+.auth-box .brand-mark { display: inline-grid; margin-bottom: 14px; }
+.auth-box h1 { font-size: 24px; margin-bottom: 8px; }
+.auth-box p { color: var(--color-text-muted); margin-bottom: 22px; }
+.auth-box .auth-error { color: var(--color-danger); margin: 14px 0 0; }
+.drawer-btn { display: flex; gap: 10px; padding: 12px; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
+.admin { max-width: 860px; padding-block: 32px 80px; }
+.admin section { margin-bottom: 24px; padding: 22px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.admin input, .admin select { padding: 10px; margin: 4px; font: inherit; background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
+.admin .wrap { overflow-x: auto; }
+.admin table { width: 100%; border-collapse: collapse; }
+.admin td { padding: 8px; border-bottom: 1px solid var(--color-border); }

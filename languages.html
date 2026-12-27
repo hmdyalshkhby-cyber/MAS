@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="auth-pending">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,6 +11,8 @@
 <link rel="stylesheet" href="css/animations.css">
 <link rel="stylesheet" href="css/responsive.css">
 <link rel="stylesheet" href="css/modern.css">
+<link rel="stylesheet" href="css/auth.css">
+<script>try{var t=localStorage.getItem("masar_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 </head>
 <body>
 <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
@@ -77,11 +79,7 @@
   </div>
 </footer>
 
-<script src="js/data.js"></script>
-<script src="js/utils.js"></script>
-<script src="js/theme.js"></script>
-<script src="js/navigation.js"></script>
-<script src="js/search.js"></script>
-<script src="js/lectures.js"></script>
+<noscript><style>body{visibility:visible!important}main{display:none}</style>يتطلب الموقع تفعيل JavaScript.</noscript>
+<script type="module" src="js/boot.js" data-scripts="utils theme navigation search lectures"></script>
 </body>
 </html>

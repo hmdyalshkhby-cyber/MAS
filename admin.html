@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="auth-pending">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>لوحة المشرف | مسار</title>
+<meta name="description" content="منصة مسار التعليمية: 10 أقسام، 53 محاضرة، واختبارات تفاعلية." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/animations.css">
+<link rel="stylesheet" href="css/responsive.css">
+<link rel="stylesheet" href="css/modern.css">
+<link rel="stylesheet" href="css/auth.css">
+<script>try{var t=localStorage.getItem("masar_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<main class="container admin">
+  <p><a href="index.html">العودة إلى المنصة</a></p>
+  <h1>لوحة المشرف</h1>
+  <p id="msg" role="status"></p>
+  <section>
+    <h2>الحسابات المصرح بها</h2>
+    <input id="email" type="email" placeholder="name@gmail.com" dir="ltr" aria-label="البريد">
+    <input id="name" placeholder="الاسم" aria-label="الاسم">
+    <select id="role" aria-label="الدور"><option value="student">طالب</option><option value="admin">مشرف</option></select>
+    <button class="btn btn-primary" id="add" type="button">إضافة الحساب</button>
+    <div class="wrap"><table><tbody id="users"></tbody></table></div>
+  </section>
+  <section>
+    <h2>رفع المحتوى إلى Firestore</h2>
+    <p>اختر ملف data.js من جهازك. يُرفع المحتوى ثم يُقرأ من الخادم ويُطابق مع ملفك. الملف نفسه لا يتغير.</p>
+    <input id="file" type="file" accept=".js" aria-label="ملف data.js">
+    <button class="btn btn-accent" id="upload" type="button">رفع ومطابقة</button>
+  </section>
+  <section>
+    <h2>أحدث 50 نتيجة</h2>
+    <div class="wrap"><table><tbody id="results"></tbody></table></div>
+  </section>
+</main>
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>
