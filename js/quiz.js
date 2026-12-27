@@ -8,8 +8,7 @@
    Any number of options and any number of correct answers are supported.
    ========================================================================== */
 
-const QUIZ_LETTERS = ["A", "B", "C", "D", "F", "G", "H", "L", "ط", "ي", "ك", "ل", "م", "ن", "س", "ع", "ف", "ص", "ق", "ر"];
-const QUIZ_INSTANT_KEY = "masar_quiz_instant";
+const QUIZ_LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T"];const QUIZ_INSTANT_KEY = "masar_quiz_instant";
 const QUIZ_STATUS = {
   correct: { label: "Correct", badge: "badge-success", icon: "fa-circle-check" },
   wrong: { label: "Wrong", badge: "qx-badge-danger", icon: "fa-circle-xmark" },
