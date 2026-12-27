@@ -25,7 +25,8 @@ async function showUsers(me) {
       [u.active ? "إيقاف" : "تفعيل", async () => { await updateDoc(d.ref, { active: !u.active }); await showUsers(me); }],
       ["حذف", async () => { if (confirm(`حذف ${d.id}؟`)) { await deleteDoc(d.ref); await showUsers(me); } }]
     ];
-    return row([d.id, u.name || "", u.role === "admin" ? "مشرف" : "طالب", u.active ? "مفعّل" : "موقوف"], actions);
+    return row([d.id, u.name || "", u.role === "admin" ? "مشرف" : "طالب", u.active ? "مفعّل" : "موقوف",
+      u.lastSeen?.toDate ? u.lastSeen.toDate().toLocaleString("ar-EG") : "لم يدخل بعد"], actions);
   }));
 }
 
