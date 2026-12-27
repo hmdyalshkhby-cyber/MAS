@@ -20,10 +20,21 @@ service cloud.firestore {
       allow list: if admin();
       // المشرف لا يعدّل سجله بنفسه، حتى لا يقفل على نفسه
       allow create, update: if admin() && email != me() && email == email.lower()
-        && request.resource.data.keys().hasOnly(['role', 'active', 'name'])
+        && request.resource.data.keys().hasOnly(['role', 'active', 'name', 'lastSeen'])
         && request.resource.data.role in ['admin', 'student']
         && request.resource.data.active is bool;
       allow delete: if admin() && email != me();
+      // تسجيل ذاتي: طالب فقط
+      allow create: if signedIn() && email == me()
+        && request.resource.data.keys().hasOnly(['role', 'active', 'name', 'lastSeen'])
+        && request.resource.data.role == 'student'
+        && request.resource.data.active == true
+        && request.resource.data.name is string
+        && request.resource.data.lastSeen == request.time;
+      // كل حساب مفعّل يحدّث اسمه ووقت دخوله فقط
+      allow update: if allowed() && email == me()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'lastSeen'])
+        && request.resource.data.lastSeen == request.time;
     }
 
     match /content/{id} {
