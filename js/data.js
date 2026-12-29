@@ -3394,6 +3394,230 @@ const platformData = {
                         },
                         ]
                 },
+             {
+            "id": 11,
+            "key": "section1",
+            "title": "خاص بقسم فنادق",
+            "icon": "fa-solid fa-building",
+            "lectures": [
+                {
+                    "id": 1,
+                    "title": "1",
+                    "vocabulary": [],
+                    "quiz": [
+[
+  {
+    "question": "The legal right of a person to command subordinates is called:",
+    "options": ["Responsibility", "Authority", "Leadership", "Planning"],
+    "correct": 1
+  },
+  {
+    "question": "The formal arrangement of jobs within an organization is called:",
+    "options": ["Organizational culture", "Organizational structure", "Organizing", "Communication"],
+    "correct": 1
+  },
+  {
+    "question": "The process of bridging the gap between where we are and where we want to be is:",
+    "options": ["Planning", "Controlling", "Directing", "Delegation"],
+    "correct": 0
+  },
+  {
+    "question": "Managers at the upper levels of an organization are called:",
+    "options": ["First-line managers", "Middle managers", "Top managers", "Supervisors"],
+    "correct": 2
+  },
+  {
+    "question": "The obligation of a subordinate to perform assigned work is:",
+    "options": ["Authority", "Responsibility", "Goal", "Power"],
+    "correct": 1
+  },
+  {
+    "question": "A desired future state for an activity or organizational unit is called:",
+    "options": ["A goal", "A deviation", "A strategy", "A message"],
+    "correct": 0
+  },
+  {
+    "question": "The Rooms Division consists mainly of:",
+    "options": ["Food and beverage & kitchen", "Front office & housekeeping", "HR & accounting", "Sales & marketing"],
+    "correct": 1
+  },
+  {
+    "question": "A mixture of traditions, values, attitudes and behaviors is called:",
+    "options": ["Organizational structure", "Organizational culture", "Leadership", "Planning"],
+    "correct": 1
+  },
+  {
+    "question": "The process of instructing, guiding and overseeing workers is:",
+    "options": ["Organizing", "Directing", "Controlling", "Planning"],
+    "correct": 1
+  },
+  {
+    "question": "The subdivision and allocation of powers to subordinates is called:",
+    "options": ["Centralization", "Delegation of authority", "Responsibility", "Authority"],
+    "correct": 1
+  },
+  {
+    "question": "Plans that define the organization's vision are called:",
+    "options": ["Daily plans", "Strategic plans", "Operational problems", "Personal plans"],
+    "correct": 1
+  },
+  {
+    "question": "Which of the following is a time waster?",
+    "options": ["Planning", "Procrastination", "Organizing", "Training"],
+    "correct": 1
+  },
+  {
+    "question": "Negotiator is one of the manager's:",
+    "options": ["Interpersonal roles", "Informational roles", "Decisional roles", "Technical roles"],
+    "correct": 2
+  },
+  {
+    "question": "Which department is responsible for hiring, orientation and training?",
+    "options": ["Finance", "Human Resources", "Marketing", "Housekeeping"],
+    "correct": 1
+  },
+  {
+    "question": "A leadership style based on rewards and punishments is:",
+    "options": ["Democratic leadership", "Transactional leadership", "Laissez-faire leadership", "Pacesetting leadership"],
+    "correct": 1
+  },
+  {
+    "question": "In this strategy, employees and supervisors agree on a set of goals:",
+    "options": ["Management by Objectives", "Span of Control", "Strategic Planning", "Delegation"],
+    "correct": 0
+  },
+  {
+    "question": "The lowest level of needs necessary for physical survival is:",
+    "options": ["Social needs", "Esteem needs", "Physiological needs", "Self-actualization"],
+    "correct": 2
+  },
+  {
+    "question": "The ability of a manager to influence subordinates to work with confidence and zeal is:",
+    "options": ["Leadership", "Authority", "Responsibility", "Controlling"],
+    "correct": 0
+  },
+  {
+    "question": "The ability to work with people and understand them is:",
+    "options": ["Technical skills", "Interpersonal skills", "Financial skills", "Planning skills"],
+    "correct": 1
+  },
+  {
+    "question": "The number of employees that can be effectively managed by one manager is:",
+    "options": ["Delegation", "Span of Control", "Centralization", "Organizing"],
+    "correct": 1
+  },
+  {
+    "question": "The process of transmitting information and achieving common understanding is:",
+    "options": ["Communication", "Controlling", "Planning", "Leadership"],
+    "correct": 0
+  },
+  {
+    "question": "When important decisions are taken by top management, this is:",
+    "options": ["Decentralization", "Centralization", "Delegation", "Organizing"],
+    "correct": 1
+  },
+  {
+    "question": "Arranging and structuring work to accomplish organizational goals is:",
+    "options": ["Organizing", "Directing", "Controlling", "Negotiating"],
+    "correct": 0
+  },
+  {
+    "question": "Individuals or groups affected by an organization are called:",
+    "options": ["Managers", "Stakeholders", "Subordinates", "Negotiators"],
+    "correct": 1
+  },
+  {
+    "question": "A leadership style in which leaders set high performance standards is:",
+    "options": ["Democratic", "Laissez-faire", "Pacesetting", "Transactional"],
+    "correct": 2
+  },
+  {
+    "question": "Communication from managers to subordinates is called:",
+    "options": ["Upward communication", "Downward communication", "Non-verbal communication", "Horizontal communication"],
+    "correct": 1
+  },
+  {
+    "question": "The drive to excel and strive for success is called:",
+    "options": ["Need for achievement", "Physiological needs", "Hygiene factors", "Responsibility"],
+    "correct": 0
+  },
+  {
+    "question": "Which of the following is a hygiene factor?",
+    "options": ["Salary", "Leadership", "Authority", "Communication"],
+    "correct": 0
+  },
+  {
+    "question": "Checking actual performance against standards is called:",
+    "options": ["Planning", "Controlling", "Organizing", "Directing"],
+    "correct": 1
+  },
+  {
+    "question": "The gap between actual performance and planned targets is called:",
+    "options": ["Authority", "Deviation", "Feedback", "Goal"],
+    "correct": 1
+  },
+  {
+    "question": "Unique and one-shot decisions are called:",
+    "options": ["Programmed decisions", "Routine decisions", "Non-programmed decisions", "Strategic plans"],
+    "correct": 2
+  },
+  {
+    "question": "A partnership between a domestic company and a foreign company is:",
+    "options": ["Consortia", "Joint venture", "Merger", "Delegation"],
+    "correct": 1
+  },
+  {
+    "question": "Democratic leadership is also known as:",
+    "options": ["Hands-off leadership", "Participative leadership", "Transactional leadership", "Pacesetting leadership"],
+    "correct": 1
+  },
+  {
+    "question": "Affiliations through membership of an association are called:",
+    "options": ["Joint ventures", "Consortia", "Stakeholders", "Departments"],
+    "correct": 1
+  },
+  {
+    "question": "The manager's ability to identify the most appropriate response to a situation is:",
+    "options": ["Analysis and diagnosis", "Span of control", "Procrastination", "Delegation"],
+    "correct": 0
+  },
+  {
+    "question": "The leadership style also known as hands-off style is:",
+    "options": ["Democratic", "Transactional", "Laissez-faire", "Pacesetting"],
+    "correct": 2
+  },
+  {
+    "question": "Financial motivators include:",
+    "options": ["Procrastination", "Periodic increments", "Feedback", "Physiological needs"],
+    "correct": 1
+  },
+  {
+    "question": "Communication expressed through body language, facial expressions and eye contact is:",
+    "options": ["Verbal communication", "Downward communication", "Non-verbal communication", "Written communication"],
+    "correct": 2
+  },
+  {
+    "question": "Time management is often considered necessary because:",
+    "options": ["It helps organize tasks", "It helps use time effectively", "It improves productivity", "All choices are correct"],
+    "correct": 3
+  },
+  {
+    "question": "The last stage of the decision-making process is:",
+    "options": ["Identifying the problem", "Selecting alternatives", "Evaluating the decision", "Generating alternatives"],
+    "correct": 2
+  },
+  {
+    "question": "Ensuring that the receiver understood the message as intended by the sender is:",
+    "options": ["The message", "Feedback", "Authority", "Communication channel"],
+    "correct": 1
+  },
+  {
+    "question": "The information that the sender wants to convey to the receiver is:",
+    "options": ["Feedback", "The message", "Deviation", "Response"],
+    "correct": 1
+  }
+                        ]
+                        },
     ],
     "languages": {
         "id": 9,
