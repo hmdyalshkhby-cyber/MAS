@@ -3405,7 +3405,6 @@ const platformData = {
                     "title": "1",
                     "vocabulary": [],
                     "quiz": [
-[
   {
     "question": "The legal right of a person to command subordinates is called:",
     "options": ["Responsibility", "Authority", "Leadership", "Planning"],
@@ -3618,6 +3617,8 @@ const platformData = {
   }
                         ]
                         },
+            ]
+        }
     ],
     "languages": {
         "id": 9,
