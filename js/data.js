@@ -8,7 +8,7 @@ const platformData = {
             "lectures": [
                 {
                     "id": 1,
-                    "title": "المحاضرة 1",
+                    "title": "المحاضرة 1 فخوري",
                     "vocabulary": [],
                     "quiz": [
                     {"question": "The role oftravel agencies was pnmarily as ....., offering holiday services to those traveling away from home.","options": ["experimentation", "community support", "customer satisfaction",  "intermediaries"],"correct": 3},
