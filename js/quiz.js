@@ -16,6 +16,35 @@ const QUIZ_STATUS = {
   unanswered: { label: "Unanswered", badge: "qx-badge-muted", icon: "fa-circle-minus" }
 };
 
+/* خيارات مثل "All of the above" تبقى في آخر القائمة دائمًا */
+const QUIZ_LAST_OPTION = /^[^a-z\u0621-\u064A]*((all|none)(\s+of\s+(them|these( three)?|the above))?[^a-z\u0621-\u064A]*$|all (the )?above\b|(كل|جميع) ما سبق|لا شيء مما سبق)/i;
+/* خيارات تشير إلى حروف غيرها مثل "A and B": لا يُخلط هذا السؤال */
+const QUIZ_LINKED_OPTION = /^\W*(both\s+)?\(?[a-e]\)?\s*(and|&)\s*\(?[a-e]\)?\W*$/i;
+
+/** ترتيب عشوائي للإجابات: order[موضع العرض] = رقم الخيار الأصلي */
+function shuffledOptionOrder(options) {
+  const order = options.map((_, i) => i);
+  if (options.some((o) => QUIZ_LINKED_OPTION.test(o))) return order;
+  const last = order.filter((i) => QUIZ_LAST_OPTION.test(options[i]));
+  const rest = order.filter((i) => !last.includes(i));
+  for (let i = rest.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [rest[i], rest[j]] = [rest[j], rest[i]];
+  }
+  return [...rest, ...last];
+}
+
+/** نسخة من السؤال بخيارات مُعاد ترتيبها مع نقل أرقام الإجابات الصحيحة معها */
+function reorderOptions(q, order) {
+  if (!order) return q;
+  const move = (c) => order.indexOf(c);
+  return {
+    ...q,
+    options: order.map((i) => q.options[i]),
+    correct: Array.isArray(q.correct) ? q.correct.map(move) : move(q.correct)
+  };
+}
+
 class QuizEngine {
   /**
    * @param {Object} opts
@@ -40,10 +69,12 @@ class QuizEngine {
   }
 
   /* ---------- state ---------- */
-  /* ترتيب عرض الأسئلة: order[موضع العرض] = رقم السؤال الأصلي */
-  applyOrder(order) {
+  /* ترتيب عرض الأسئلة: order[موضع العرض] = رقم السؤال الأصلي
+     ترتيب الإجابات: optionOrder[رقم السؤال الأصلي] */
+  applyOrder(order, optionOrder) {
     this.order = order;
-    this.questions = order.map((i) => this.source[i]);
+    this.optionOrder = optionOrder;
+    this.questions = order.map((i) => reorderOptions(this.source[i], optionOrder?.[i]));
   }
 
   reset() {
@@ -53,7 +84,7 @@ class QuizEngine {
       const j = Math.floor(Math.random() * (i + 1));
       [order[i], order[j]] = [order[j], order[i]];
     }
-    this.applyOrder(order);
+    this.applyOrder(order, this.source.map((q) => shuffledOptionOrder(q.options)));
     this.current = 0;
     this.answers = Array.from({ length: n }, () => []);
     this.checked = new Array(n).fill(false);
@@ -68,7 +99,7 @@ class QuizEngine {
     const saved = this.storageKey ? Store.get(`${this.storageKey}_attempt`) : null;
     if (!saved || saved.signature !== this.signature) return;
     // المحاولات المحفوظة قبل الخلط إجاباتها بالترتيب الأصلي
-    this.applyOrder(saved.order || this.source.map((_, i) => i));
+    this.applyOrder(saved.order || this.source.map((_, i) => i), saved.optionOrder);
     ["current", "answers", "checked", "skipped", "finished", "attemptId", "unsavedAt"].forEach((k) => {
       if (saved[k] !== undefined) this[k] = saved[k];
     });
@@ -76,8 +107,8 @@ class QuizEngine {
 
   persist() {
     if (!this.storageKey) return;
-    const { signature, order, current, answers, checked, skipped, finished, attemptId, unsavedAt } = this;
-    Store.set(`${this.storageKey}_attempt`, { signature, order, current, answers, checked, skipped, finished, attemptId, unsavedAt });
+    const { signature, order, optionOrder, current, answers, checked, skipped, finished, attemptId, unsavedAt } = this;
+    Store.set(`${this.storageKey}_attempt`, { signature, order, optionOrder, current, answers, checked, skipped, finished, attemptId, unsavedAt });
   }
 
   correctList(i) {
