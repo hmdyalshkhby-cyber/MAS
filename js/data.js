@@ -47,7 +47,7 @@ const platformData = {
                 {
                     "id": 2,
                     "title": "المحاضرة 2",
-                    "pdfUrl": "https://drive.google.com/file/d/1ibiGiOszAUVJrDoZZSXF_wn_oc8jG-y9/view?usp=drive_link",
+                    // "pdfUrl": "https://drive.google.com/file/d/1ibiGiOszAUVJrDoZZSXF_wn_oc8jG-y9/view?usp=drive_link",
                     "vocabulary": [
                     ],
                     "quiz": [
@@ -77,23 +77,70 @@ const platformData = {
                     {"question": "Creating advertising campaigns for travel packages, promotions, and special deals is the responsibility of which department?", "options": ["Accounts and Finance Department", "Customer Service Department", "Marketing and Promotions Department", "Human Resources Department"], "correct": 2},
                     {"question": "Which department conducts market research to understand customer preferences and travel trends?", "options": ["Operations Department", "Marketing and Promotions Department", "IT and Support Department", "Sales and Reservations Department"], "correct": 1},
                     {"question": "Managing social media, email marketing, and promotional activities is mainly the responsibility of which department?", "options": ["Tourism Department", "Legal Department", "Accounts and Finance Department", "Marketing and Promotions Department"], "correct": 3},
-                    {"question": "Which technology uses platforms like Amadeus, Sabre, and Travelport to provide travel agencies with real-time inventory and rates for flights, hotels, and rental cars?", "options": ["CRM", "Booking Engines", "Global Distribution Systems (GDS)", "Accounting Systems"], "correct": 2},
-                    {"question": "Which technology helps travel agencies manage client interactions and preferences to enhance service personalization?", "options": ["CRM (Customer Relationship Management)", "Global Distribution Systems (GDS)", "Booking Engines", "Payment Systems"], "correct": 0},
-                    {"question": "Which technology facilitates online reservations and streamlines the booking process for customers and agents?", "options": ["CRM", "Booking Engines", "Global Distribution Systems (GDS)", "Financial Systems"], "correct": 1},
-                    {"question": "Which of the following is an example of a Global Distribution System (GDS)?", "options": ["CRM and Booking Engines", "Hotels and Resorts", "Flights and Rental Cars", "Amadeus, Sabre, and Travelport"], "correct": 3},
-                    {"question": "Which technology provides access to real-time inventory and rates for flights, hotels, and rental cars?", "options": ["Booking Engines", "CRM", "Global Distribution Systems (GDS)", "Social Media Platforms"], "correct": 2},
-                    {"question": "Which position assists clients with travel arrangements and suggests options based on their preferences and budget?", "options": ["Tour Operator", "Product Manager", "Customer Service Agent", "Travel Agent/Consultant"], "correct": 3},
-                    {"question": "Which position designs and manages tours, often working with local partners to ensure a smooth experience?", "options": ["Tour Operator", "Travel Agent/Consultant", "Product Manager", "Customer Service Agent"], "correct": 0},
-                    {"question": "Which position develops and negotiates travel packages and partnerships?", "options": ["Customer Service Agent", "Product Manager", "Tour Operator", "Travel Agent/Consultant"], "correct": 1},
-                    {"question": "Which position addresses inquiries, complaints, and assists with itinerary adjustments?", "options": ["Product Manager", "Tour Operator", "Customer Service Agent", "Travel Agent/Consultant"], "correct": 2},
-                    {"question": "Which department manages the agency's finances, including budgeting, invoicing, and financial reporting?", "options": ["Accounts and Finance Department", "Human Resources Department", "Operations Department", "Customer Service Department"], "correct": 0},
-                    {"question": "Which of the following is a responsibility of the Accounts and Finance Department?", "options": ["Designing travel packages", "Handling client payments, invoicing, and refunds", "Managing social media accounts", "Coordinating transportation arrangements"], "correct": 1},
-                    {"question": "Preparing financial statements, budgets, and expense reports is the responsibility of which department?", "options": ["Tourism Department", "IT and Support Department", "Accounts and Finance Department", "Legal Department"], "correct": 2},
-                    {"question": "Which department ensures compliance with tax regulations and financial laws?", "options": ["Human Resources Department", "Marketing Department", "Operations Department", "Accounts and Finance Department"], "correct": 3},
                     {"question": "Which source of revenue allows travel agencies to earn a percentage of sales from hotels, airlines, and tour operators?", "options": ["Service Fees", "Mark-ups", "Commissions", "Incentives"], "correct": 2},
                     {"question": "Which source of revenue involves charging customers directly for consultation and booking services?", "options": ["Service Fees", "Commissions", "Incentives", "Mark-ups"], "correct": 0},
                     {"question": "Which source of revenue involves adding a small percentage to wholesale rates when reselling travel packages?", "options": ["Commissions", "Incentives", "Service Fees", "Mark-ups"], "correct": 3},
                     {"question": "Which source of revenue allows travel agencies to receive bonuses from suppliers for meeting sales targets?", "options": ["Mark-ups", "Incentives", "Commissions", "Service Fees"], "correct": 1},
+  {
+    "question": "Which travel agency service develops a day-by-day plan covering destinations, accommodations, and activities?",
+    "options": [
+      "Ticket Booking",
+      "Itinerary Planning",
+      "Package Tours",
+      "Insurance"
+    ],
+    "correct": 1
+  },
+  {
+    "question": "Which of the following best describes Ticket Booking?",
+    "options": [
+      "Arranging lodging such as resorts and vacation rentals",
+      "Helping travelers obtain entry documents for foreign countries",
+      "Securing transportation, including flights, trains, buses, and car rentals",
+      "Bundling lodging and sightseeing at a discount"
+    ],
+    "correct": 2
+  },
+  {
+    "question": "A traveler asks an agency to reserve a hotel, resort, or vacation rental. Which service is being provided?",
+    "options": [
+      "Accommodation Booking",
+      "Visa and Passport Assistance",
+      "Itinerary Planning",
+      "Ticket Booking"
+    ],
+    "correct": 0
+  },
+  {
+    "question": "What distinguishes Package Tours from standalone reservation services?",
+    "options": [
+      "They only cover international flights and rail passes",
+      "They combine multiple services (such as transportation, accommodation, and activities) into one offering, often at a discount",
+      "They focus strictly on medical emergency coverage",
+      "They are limited to self-guided day-by-day schedules"
+    ],
+    "correct": 1
+  },
+  {
+    "question": "Which service helps travelers obtain the required documents to enter foreign countries?",
+    "options": [
+      "Insurance",
+      "Ticket Booking",
+      "Visa and Passport Assistance",
+      "Accommodation Booking"
+    ],
+    "correct": 2
+  },
+  {
+    "question": "Which travel agency offering protects travelers against cancellations, medical emergencies, and other unforeseen situations?",
+    "options": [
+      "Package Tours",
+      "Insurance",
+      "Itinerary Planning",
+      "Visa and Passport Assistance"
+    ],
+    "correct": 1
+  }
                     ]
                 },
                 {
