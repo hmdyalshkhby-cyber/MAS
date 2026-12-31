@@ -12,7 +12,7 @@ const platformData = {
                     "vocabulary": [],
                     "quiz": [
                     {"question": "The role of travel agencies was pnmarily as ....., offering holiday services to those traveling away from home.","options": ["experimentation", "community support", "customer satisfaction",  "intermediaries"],"correct": 3},
-                    {"question": "the travel agency business emerged through a mixof experimentation and community support.","options": ["experimentation", "sophisticated business.", "customer satisfaction",  "intermediaries"],"correct": 0},
+                    {"question": "the travel agency business emerged through a mix of ...... and community support.","options": ["experimentation", "sophisticated business.", "customer satisfaction",  "intermediaries"],"correct": 0},
                     {"question": "The successful execution of the tour marked the beginning of the establishment ofa modem travel agency in the world. In ....","options": ["1846", "1851", "1845",  "1857"],"correct": 2},
                     {"question": "Thomas Cook conducted the first large scale tour inside ..... by adding some entertainment activities to the tour package.","options": ["England", "France", "Germany",  "Italy"],"correct": 0},
                     {"question": "That railway journey to ..... from Leicester, Nottingham and Derby was the first trip to make some profit","options": ["Liverpool", "Paris", "Berlin",  "Rome"],"correct": 0},
@@ -164,7 +164,7 @@ const platformData = {
                     {"question": "from 12 to 13 nights between Cairo & Aswan","options": ["Long Cruise", "Super Long Cruise", "Lake Cruise",  "Restaurant Cruise"],"correct": 1},
                     {"question": " 4 nights ex: Lake Nasser Cruise.","options": ["Long Cruise", "Super Long Cruise", "Lake Cruise",  "Classical Cruise"],"correct": 2},
                     {"question": "from 6 to 7 nights between Luxor & Aswan.","options": ["Long Cruise", "Super Long Cruise", "Lake Cruise",  "Restaurant Cruise"],"correct": 0},
-                    {"question": "it is usually in Cairo for lunch or dinner with entertainment- each tour 2 hours.","options": ["Restaurant Cruise", "Super Long Cruise", "Lake Cruise",  "Restaurant Cruise"],"correct": 0},
+                    {"question": "it is usually in Cairo for lunch or dinner with entertainment- each tour 2 hours.","options": ["Restaurant Cruise", "Super Long Cruise", "Lake Cruise",  "Classical Cruise"],"correct": 0},
                     {"question": "Famous or interesting sights of a place where tourist visit.","options": ["Breakfast", "Dinner Show", "Lunch- Out",  "Sightseeing"],"correct": 3},
                          ],
                 },
