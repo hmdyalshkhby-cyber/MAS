@@ -1,0 +1,67 @@
+/* login.css — صفحة تسجيل الدخول فقط. يُحمَّل بعد modern.css و auth.css */
+.login-page{
+  display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:24px;
+  background:
+    radial-gradient(45% 55% at 12% 12%,rgb(168 85 247/.55),transparent 70%),
+    radial-gradient(50% 60% at 92% 88%,rgb(124 58 237/.5),transparent 70%),
+    linear-gradient(145deg,#1B0942,#32106F 55%,#4C1D95);
+}
+.login-shell{
+  display:grid;grid-template-columns:1.05fr 1fr;width:min(100%,1040px);overflow:hidden;
+  border-radius:28px;border:1px solid rgb(255 255 255/.18);
+  background:rgb(255 255 255/.08);backdrop-filter:blur(18px);
+  box-shadow:0 40px 90px -30px rgb(10 2 35/.75);
+  animation:scaleIn .6s cubic-bezier(.16,1,.3,1) both;
+}
+
+/* اللوحة التعريفية */
+.login-intro{position:relative;display:flex;flex-direction:column;justify-content:center;gap:28px;padding:56px 48px;color:#fff;overflow:hidden}
+.login-intro::before,.login-intro::after{content:"";position:absolute;border-radius:50%;border:1px solid rgb(255 255 255/.14);pointer-events:none}
+.login-intro::before{width:340px;height:340px;top:-130px;inset-inline-start:-110px}
+.login-intro::after{width:260px;height:260px;bottom:-120px;inset-inline-end:-70px}
+.login-brand{display:flex;align-items:center;gap:12px;font:800 22px var(--font-display)}
+.login-brand .brand-mark{background:linear-gradient(135deg,#8B5CF6,#C084FC)}
+.login-intro h2{font-size:clamp(24px,2.6vw,32px);line-height:1.65}
+.login-intro ul{display:grid;gap:14px}
+.login-intro li{display:flex;align-items:center;gap:14px;color:#EDE6FF;font-size:15.5px}
+.login-intro li i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:rgb(255 255 255/.13);border:1px solid rgb(255 255 255/.18);color:#E9D5FF}
+
+/* بطاقة الدخول */
+.login-page .auth-box{
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  max-width:none;margin:12px;padding:56px 40px;border-radius:20px;
+  background:linear-gradient(170deg,var(--color-surface) 60%,var(--color-primary-tint));
+}
+.login-page .auth-box .brand-mark{width:64px;height:64px;border-radius:20px;font-size:28px;margin-bottom:20px;box-shadow:0 16px 30px -12px rgb(109 40 217/.7)}
+.login-page .auth-box h1{font-size:27px}
+.login-page .auth-box p{margin-bottom:28px}
+.login-page .auth-box .btn{width:100%;max-width:340px;min-height:58px;font-size:16.5px;border-radius:14px}
+.login-page .auth-box .btn i{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#fff;color:#5B21B6}
+.login-page .auth-box .btn:focus-visible{box-shadow:var(--shadow-ring)}
+.login-page .auth-box .btn:disabled{cursor:progress;opacity:.75}
+/* مؤشر انتظار أثناء فتح نافذة Google (الزر يُعطَّل من login.js) */
+.login-page .auth-box .btn:disabled i{background:transparent;color:transparent;border:3px solid rgb(255 255 255/.35);border-top-color:#fff;border-radius:50%;width:22px;height:22px;animation:login-spin .8s linear infinite}
+@keyframes login-spin{to{rotate:360deg}}
+.login-note{display:flex;align-items:center;gap:8px;margin-top:22px;font-size:13.5px;color:var(--color-text-muted)}
+.login-note i{color:var(--color-primary)}
+.login-page .auth-box .auth-error{width:100%;max-width:340px;margin:18px 0 0;padding:11px 14px;border-radius:12px;font-size:14px;background:var(--color-danger-tint);color:var(--color-text);border:1px solid var(--color-danger)}
+.login-page .auth-box .auth-error:empty{padding:0;border:0;margin:0}
+
+@media (max-width:860px){
+  .login-shell{grid-template-columns:1fr;max-width:520px}
+  .login-intro{padding:30px 26px 18px;gap:14px;text-align:center;align-items:center}
+  .login-intro h2{font-size:20px}
+  .login-intro ul{display:none}
+  .login-page .auth-box{padding:36px 22px}
+}
+@media (max-width:480px){
+  .login-page{padding:14px}
+  .login-shell{border-radius:22px}
+  .login-page .auth-box{margin:8px;border-radius:16px}
+}
+/* الهاتف بالوضع الأفقي: نعرض البطاقة وحدها */
+@media (max-height:520px){
+  .login-shell{grid-template-columns:1fr;max-width:460px}
+  .login-intro,.login-page .auth-box .brand-mark{display:none}
+  .login-page .auth-box{padding:24px}
+}
