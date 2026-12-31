@@ -13,16 +13,32 @@
 <link rel="stylesheet" href="css/responsive.css">
 <link rel="stylesheet" href="css/modern.css">
 <link rel="stylesheet" href="css/auth.css">
+<link rel="stylesheet" href="css/login.css">
 <script>try{var t=localStorage.getItem("masar_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 </head>
-<body>
-<main class="auth-box">
-  <span class="brand-mark"><i class="fa-solid fa-graduation-cap"></i></span>
-  <h1>الدخول إلى مسار</h1>
-  <p>ادخل بحساب Google الخاص بك.</p>
-  <button class="btn btn-primary" type="button" id="google"><i class="fa-brands fa-google"></i> الدخول بحساب Google</button>
-  <p class="auth-error" id="msg" role="alert"></p>
-</main>
+<body class="login-page">
+<div class="login-shell">
+  <aside class="login-intro">
+    <div class="login-brand">
+      <span class="brand-mark"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></span>
+      <span>مسار</span>
+    </div>
+    <h2>تعلّم بأسلوب منظم وممتع، خطوة بخطوة</h2>
+    <ul>
+      <li><i class="fa-solid fa-book-open" aria-hidden="true"></i> محاضرات مرتبة داخل أقسام واضحة</li>
+      <li><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> اختبارات تفاعلية بنتائج فورية</li>
+      <li><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> سجل لمتابعة نتائج اختباراتك</li>
+    </ul>
+  </aside>
+  <main class="auth-box">
+    <span class="brand-mark"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></span>
+    <h1>الدخول إلى مسار</h1>
+    <p>ادخل بحساب Google الخاص بك.</p>
+    <button class="btn btn-primary" type="button" id="google"><i class="fa-brands fa-google" aria-hidden="true"></i> الدخول بحساب Google</button>
+    <p class="auth-error" id="msg" role="alert"></p>
+    <div class="login-note"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> تسجيل دخول آمن عبر Google</div>
+  </main>
+</div>
 <script type="module" src="js/login.js"></script>
 </body>
 </html>
