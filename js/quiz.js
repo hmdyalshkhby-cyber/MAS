@@ -94,6 +94,7 @@ class QuizEngine {
     this.attemptId = QuizHistory.newId(); // هوية المحاولة: تمنع تكرار حفظها
     this.unsavedAt = null;
     this.elapsed = 0; // مدة الحل بالمللي ثانية
+    this.durationPartial = false; // true: لم يُحسب الوقت من بداية المحاولة
     this.resumedAt = document.hidden ? null : Date.now();
   }
 
@@ -126,8 +127,10 @@ class QuizEngine {
     if (!saved || saved.signature !== this.signature) return;
     // المحاولات المحفوظة قبل الخلط إجاباتها بالترتيب الأصلي
     this.applyOrder(saved.order || this.source.map((_, i) => i), saved.optionOrder);
-    // محاولة بدأت قبل إضافة التوقيت: مدتها غير معروفة
-    this.elapsed = saved.elapsed !== undefined ? saved.elapsed : null;
+    // محاولة غير منتهية بلا توقيت: نحسب من الآن ونعلّمها كمدة جزئية
+    const untimed = typeof saved.elapsed !== "number";
+    this.elapsed = !untimed ? saved.elapsed : saved.finished ? null : 0;
+    this.durationPartial = untimed && !saved.finished ? true : !!saved.durationPartial;
     ["current", "answers", "checked", "skipped", "finished", "attemptId", "unsavedAt"].forEach((k) => {
       if (saved[k] !== undefined) this[k] = saved[k];
     });
@@ -136,8 +139,8 @@ class QuizEngine {
   persist() {
     this.tick();
     if (!this.storageKey) return;
-    const { elapsed, signature, order, optionOrder, current, answers, checked, skipped, finished, attemptId, unsavedAt } = this;
-    Store.set(`${this.storageKey}_attempt`, { signature, order, optionOrder, current, answers, checked, skipped, finished, attemptId, unsavedAt, elapsed });
+    const { elapsed, durationPartial, signature, order, optionOrder, current, answers, checked, skipped, finished, attemptId, unsavedAt } = this;
+    Store.set(`${this.storageKey}_attempt`, { signature, order, optionOrder, current, answers, checked, skipped, finished, attemptId, unsavedAt, elapsed, durationPartial });
   }
 
   correctList(i) {
@@ -395,6 +398,7 @@ class QuizEngine {
       title: this.title,
       finishedAt,
       duration: this.elapsed === null ? null : Math.round(this.elapsed / 1000),
+      durationPartial: this.durationPartial,
       counts: c,
       pct: Math.round((c.correct / c.total) * 100),
       questions: this.questions.map((q, i) => ({
