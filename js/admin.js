@@ -68,6 +68,7 @@ function showAttempt(r) {
   $("attMeta").textContent = `${r.email} • ${stamp(r.finishedAt)} • ${r.pct}% (${c.correct ?? "؟"} من ${c.total ?? "؟"})`;
   $("attBody").replaceChildren(...(record.questions || []).map((q, i) => {
     const card = el("article", "adm-q");
+    card.dataset.status = q.status;
     const top = el("div", "adm-q-top");
     top.append(el("span", "", `السؤال ${i + 1}`), el("span", `adm-pill ${q.status === "correct" ? "on" : q.status === "wrong" ? "off" : ""}`, STATUS[q.status] || ""));
     const list = el("ul");
@@ -82,8 +83,25 @@ function showAttempt(r) {
     card.append(top, el("h3", "", q.question), list);
     return card;
   }));
+  const cards = [...$("attBody").children];
+  const empty = el("p", "adm-empty", "لا توجد أسئلة ضمن هذا التصنيف");
+  $("attBody").appendChild(empty);
+  const kinds = [["all", "الكل"], ["correct", "الصحيحة"], ["wrong", "الخاطئة"], ["skipped", "المتخطاة"], ["unanswered", "غير المجابة"]];
+  const count = (k) => cards.filter((card) => k === "all" || card.dataset.status === k).length;
+  const pick = (kind) => {
+    cards.forEach((card) => { card.hidden = kind !== "all" && card.dataset.status !== kind; });
+    empty.hidden = count(kind) > 0;
+    [...$("attFilters").children].forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kind === kind)));
+    $("attempt").scrollTop = 0;
+  };
+  /* "غير المجابة" يظهر فقط إن وُجدت */
+  $("attFilters").replaceChildren(...kinds.filter(([k]) => k !== "unanswered" || count(k)).map(([k, label]) => {
+    const b = el("button", `adm-filter ${k}`, `${label} (${count(k)})`);
+    b.type = "button"; b.dir = "rtl"; b.dataset.kind = k; b.onclick = () => pick(k);
+    return b;
+  }));
   $("attempt").showModal();
-  $("attempt").scrollTop = 0;
+  pick("all");
 }
 
 let latestRequest = 0;
