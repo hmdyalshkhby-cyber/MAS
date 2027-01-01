@@ -345,7 +345,7 @@ const platformData = {
   {"question": "Oldish restaurant is located in which area of Cairo?", "options": ["Pyramids Area", "Down Town Area", "Nile Corniche", "Garden City"], "correct": 1},
   {"question": "Koshary Abou Tarek is located in which city and area?", "options": ["Cairo – Down Town Area", "Cairo – Pyramids Area", "Luxor", "Aswan"], "correct": 0},
   {"question": "Estoril restaurant is located in which city and area?", "options": ["Cairo – Pyramids Area", "Cairo – Down Town Area", "Luxor", "Aswan"], "correct": 1},
-  {"question": "Oum Hashim is located in which city?", "options": ["Cairo", "Aswan", "Luxor", "Giza"], "correct": 2},
+  {"question": "Oum Hashim Restaurant is located in which city?", "options": ["Cairo", "Aswan", "Luxor", "Giza"], "correct": 2},
   {"question": "McDonald's is located in which city?", "options": ["Cairo (Pyramids Area)", "Cairo (Down Town Area)", "Luxor", "Aswan"], "correct": 2},
   {"question": "Sunflower Restaurant is located in which city?", "options": ["Aswan", "Luxor", "Cairo", "Minya"], "correct": 1},
   {"question": "El-kababgy Luxor is located in which city?", "options": ["Aswan", "Luxor", "Cairo", "Minya"], "correct": 1},
