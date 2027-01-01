@@ -6,28 +6,105 @@ const $ = (id) => document.getElementById(id);
 const say = (t) => { $("msg").textContent = t; };
 const run = (fn) => async () => { try { await fn(); } catch (e) { say(`فشلت العملية: ${e.code || e.message}`); } };
 
-function row(cells, actions = []) {
+/* كل خلية تحمل عنوان عمودها لتظهر كبطاقات على الهاتف */
+const LABELS = {
+  users: ["البريد", "الاسم", "الدور", "الحالة", "آخر دخول"],
+  messages: ["المستلم", "الرسالة", "تاريخ الإرسال"],
+  results: ["البريد", "الاختبار", "النتيجة", "التاريخ"]
+};
+const when = (t, none) => (t?.toDate ? t.toDate().toLocaleString("ar-EG") : none);
+
+function row(table, cells, actions = []) {
   const tr = document.createElement("tr");
-  cells.forEach((c) => { tr.insertCell().textContent = c; });
+  cells.forEach((c, i) => {
+    const td = tr.insertCell();
+    td.dataset.label = LABELS[table][i];
+    const span = document.createElement("span");
+    span.dir = "auto";
+    span.textContent = c;
+    if (table === "users" && (i === 2 || i === 3)) span.className = `adm-pill ${c === "موقوف" ? "off" : c === "مفعّل" ? "on" : ""}`;
+    td.appendChild(span);
+  });
+  if (table === "results") return tr;
+  const box = tr.insertCell();
+  box.className = "adm-actions";
   actions.forEach(([label, fn]) => {
     const b = document.createElement("button");
     b.className = "btn btn-ghost btn-sm"; b.type = "button"; b.textContent = label; b.onclick = run(fn);
-    tr.insertCell().appendChild(b);
+    if (label === "حذف") b.classList.add("danger");
+    box.appendChild(b);
   });
   return tr;
 }
 
+function emptyRow(text, cols) {
+  const tr = document.createElement("tr");
+  const td = tr.insertCell();
+  td.colSpan = cols; td.className = "adm-empty"; td.textContent = text;
+  return tr;
+}
+
+function openTab(name) {
+  document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+  document.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = p.dataset.panel !== name; });
+}
+
+let users = [];
+let messages = [];
+
+function drawUsers(me) {
+  const q = $("search").value.trim().toLowerCase();
+  const shown = users.filter((d) => `${d.id} ${d.data().name || ""}`.toLowerCase().includes(q));
+  $("users").replaceChildren(...shown.map((d) => {
+    const u = d.data();
+    const actions = [["رسالة", () => { $("to").value = d.id; openTab("messages"); $("text").focus(); }]];
+    if (d.id !== me) actions.push(
+      [u.active ? "إيقاف" : "تفعيل", async () => { await updateDoc(d.ref, { active: !u.active }); await showUsers(me); }],
+      ["حذف", async () => {
+        if (!confirm(`حذف ${d.id}؟`)) return;
+        if (messages.some((m) => m.id === d.id)) await deleteDoc(doc(db, "messages", d.id));
+        await deleteDoc(d.ref);
+        await showUsers(me);
+        await showMessages();
+      }]
+    );
+    return row("users", [d.id, u.name || "", u.role === "admin" ? "مشرف" : "طالب", u.active ? "مفعّل" : "موقوف",
+      when(u.lastSeen, "لم يدخل بعد")], actions);
+  }));
+  if (!shown.length) $("users").replaceChildren(emptyRow("لا توجد حسابات مطابقة", 6));
+}
+
 async function showUsers(me) {
   const snap = await getDocs(collection(db, "allowedUsers"));
-  $("users").replaceChildren(...snap.docs.map((d) => {
-    const u = d.data();
-    const actions = d.id === me ? [] : [
-      [u.active ? "إيقاف" : "تفعيل", async () => { await updateDoc(d.ref, { active: !u.active }); await showUsers(me); }],
-      ["حذف", async () => { if (confirm(`حذف ${d.id}؟`)) { await deleteDoc(d.ref); await showUsers(me); } }]
-    ];
-    return row([d.id, u.name || "", u.role === "admin" ? "مشرف" : "طالب", u.active ? "مفعّل" : "موقوف",
-      u.lastSeen?.toDate ? u.lastSeen.toDate().toLocaleString("ar-EG") : "لم يدخل بعد"], actions);
+  users = snap.docs;
+  $("stUsers").textContent = users.length;
+  $("stActive").textContent = users.filter((d) => d.data().active).length;
+  const picked = $("to").value;
+  $("to").replaceChildren(new Option("اختر المستخدم...", ""), ...users.map((d) => {
+    const name = d.data().name;
+    return new Option(name ? `${name} — ${d.id}` : d.id, d.id);
   }));
+  $("to").value = users.some((d) => d.id === picked) ? picked : "";
+  drawUsers(me);
+}
+
+/* فشل قراءة الرسائل (القواعد لم تُنشر بعد) لا يعطّل بقية اللوحة */
+async function showMessages() {
+  try {
+    messages = (await getDocs(collection(db, "messages"))).docs;
+  } catch (e) {
+    $("messages").replaceChildren(emptyRow("تعذر قراءة الرسائل. انشر قواعد Firestore الجديدة أولًا.", 4));
+    $("stMsgs").textContent = "—";
+    return;
+  }
+  $("stMsgs").textContent = messages.length;
+  $("messages").replaceChildren(...messages.map((d) => {
+    const m = d.data();
+    return row("messages", [d.id, m.text, when(m.sentAt, "")], [
+      ["حذف", async () => { if (confirm(`حذف رسالة ${d.id}؟`)) { await deleteDoc(d.ref); await showMessages(); } }]
+    ]);
+  }));
+  if (!messages.length) $("messages").replaceChildren(emptyRow("لا توجد رسائل", 4));
 }
 
 async function uploadContent() {
@@ -61,6 +138,23 @@ async function start() {
   document.documentElement.classList.remove("auth-pending");
   const me = user.email.toLowerCase();
 
+  document.querySelectorAll("[data-tab]").forEach((b) => { b.onclick = () => openTab(b.dataset.tab); });
+  $("search").oninput = () => drawUsers(me);
+  $("text").oninput = () => { $("count").textContent = $("text").value.length; };
+  $("send").onclick = run(async () => {
+    const to = $("to").value;
+    const text = $("text").value.trim();
+    if (!to) return say("اختر المستخدم أولًا.");
+    if (!text) return say("اكتب نص الرسالة.");
+    $("send").disabled = true;
+    try {
+      await setDoc(doc(db, "messages", to), { text, sentAt: serverTimestamp() });
+      $("text").value = ""; $("count").textContent = "0";
+      say(`أُرسلت الرسالة إلى ${to}`);
+      await showMessages();
+    } finally { $("send").disabled = false; }
+  });
+
   $("add").onclick = run(async () => {
     const email = $("email").value.trim().toLowerCase();
     if (!/^[^\s/@]+@[^\s/@]+\.[^\s/@]+$/.test(email)) return say("اكتب بريدًا صحيحًا.");
@@ -72,11 +166,14 @@ async function start() {
   $("upload").onclick = run(uploadContent);
 
   await showUsers(me);
+  await showMessages();
   const res = await getDocs(query(collection(db, "results"), orderBy("finishedAt", "desc"), limit(50)));
+  $("stResults").textContent = res.docs.length;
   $("results").replaceChildren(...res.docs.map((d) => {
     const r = d.data();
-    return row([r.email, r.title, `${r.pct}%`, new Date(r.finishedAt).toLocaleString("ar-EG")]);
+    return row("results", [r.email, r.title, `${r.pct}%`, new Date(r.finishedAt).toLocaleString("ar-EG")]);
   }));
+  if (!res.docs.length) $("results").replaceChildren(emptyRow("لا توجد نتائج بعد", 4));
 }
 
 start().catch((e) => { say(`تعذر التحميل: ${e.code || e.message}`); document.documentElement.classList.remove("auth-pending"); });

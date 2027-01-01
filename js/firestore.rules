@@ -42,6 +42,18 @@ service cloud.firestore {
       allow write: if admin();
     }
 
+    // رسالة خاصة لكل مستخدم: يقرؤها صاحبها فقط، ويديرها المشرف
+    match /messages/{email} {
+      allow get: if admin() || (allowed() && email == me());
+      allow list, delete: if admin();
+      allow create, update: if admin() && email == email.lower()
+        && request.resource.data.keys().hasOnly(['text', 'sentAt'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 1000
+        && request.resource.data.sentAt == request.time;
+    }
+
     match /results/{id} {
       allow read: if admin() || (allowed() && resource.data.uid == request.auth.uid);
       allow create: if allowed()

@@ -13,31 +13,80 @@
 <link rel="stylesheet" href="css/responsive.css">
 <link rel="stylesheet" href="css/modern.css">
 <link rel="stylesheet" href="css/auth.css">
+<link rel="stylesheet" href="css/admin.css">
 <script>try{var t=localStorage.getItem("masar_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 </head>
-<body>
-<main class="container admin">
-  <p><a href="index.html">العودة إلى المنصة</a></p>
-  <h1>لوحة المشرف</h1>
+<body class="adm-page">
+<header class="adm-top">
+  <div class="adm-wrap">
+    <div class="adm-title"><span class="adm-logo"><i class="fa-solid fa-user-shield" aria-hidden="true"></i></span>
+      <div><h1>لوحة المشرف</h1><p>إدارة الحسابات والرسائل والمحتوى</p></div></div>
+    <a class="adm-back" href="index.html"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> العودة إلى المنصة</a>
+  </div>
+</header>
+<main class="adm-wrap">
+  <div class="adm-stats">
+    <div class="adm-stat"><i class="fa-solid fa-users" aria-hidden="true"></i><div><b id="stUsers">—</b><span>الحسابات</span></div></div>
+    <div class="adm-stat"><i class="fa-solid fa-user-check" aria-hidden="true"></i><div><b id="stActive">—</b><span>المفعّلة</span></div></div>
+    <div class="adm-stat"><i class="fa-solid fa-envelope" aria-hidden="true"></i><div><b id="stMsgs">—</b><span>رسائل مرسلة</span></div></div>
+    <div class="adm-stat"><i class="fa-solid fa-chart-column" aria-hidden="true"></i><div><b id="stResults">—</b><span>أحدث النتائج</span></div></div>
+  </div>
+  <nav class="adm-tabs" role="tablist" aria-label="أقسام اللوحة">
+    <button type="button" role="tab" data-tab="users" aria-selected="true"><i class="fa-solid fa-users" aria-hidden="true"></i> الحسابات</button>
+    <button type="button" role="tab" data-tab="messages" aria-selected="false"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> الرسائل</button>
+    <button type="button" role="tab" data-tab="results" aria-selected="false"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> النتائج</button>
+    <button type="button" role="tab" data-tab="content" aria-selected="false"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> المحتوى</button>
+  </nav>
   <p id="msg" role="status"></p>
-  <section>
-    <h2>الحسابات المصرح بها</h2>
-    <input id="email" type="email" placeholder="name@gmail.com" dir="ltr" aria-label="البريد">
-    <input id="name" placeholder="الاسم" aria-label="الاسم">
-    <select id="role" aria-label="الدور"><option value="student">طالب</option><option value="admin">مشرف</option></select>
-    <button class="btn btn-primary" id="add" type="button">إضافة الحساب</button>
-    <div class="wrap"><table><tbody id="users"></tbody></table></div>
-  </section>
-  <section>
-    <h2>رفع المحتوى إلى Firestore</h2>
-    <p>اختر ملف data.js من جهازك. يُرفع المحتوى ثم يُقرأ من الخادم ويُطابق مع ملفك. الملف نفسه لا يتغير.</p>
-    <input id="file" type="file" accept=".js" aria-label="ملف data.js">
-    <button class="btn btn-accent" id="upload" type="button">رفع ومطابقة</button>
-  </section>
-  <section>
-    <h2>أحدث 50 نتيجة</h2>
-    <div class="wrap"><table><tbody id="results"></tbody></table></div>
-  </section>
+
+  <div data-panel="users">
+    <section class="adm-card">
+      <h2>إضافة حساب</h2>
+      <div class="adm-form">
+        <label>البريد<input id="email" type="email" placeholder="name@gmail.com" dir="ltr"></label>
+        <label>الاسم<input id="name" placeholder="الاسم"></label>
+        <label>الدور<select id="role"><option value="student">طالب</option><option value="admin">مشرف</option></select></label>
+        <button class="btn btn-primary" id="add" type="button"><i class="fa-solid fa-user-plus" aria-hidden="true"></i> إضافة الحساب</button>
+      </div>
+    </section>
+    <section class="adm-card">
+      <div class="adm-head"><h2>الحسابات المصرح بها</h2><input id="search" type="search" placeholder="ابحث بالاسم أو البريد..." aria-label="بحث في الحسابات"></div>
+      <div class="wrap"><table><thead><tr><th>البريد</th><th>الاسم</th><th>الدور</th><th>الحالة</th><th>آخر دخول</th><th>إجراءات</th></tr></thead><tbody id="users"></tbody></table></div>
+    </section>
+  </div>
+
+  <div data-panel="messages" hidden>
+    <section class="adm-card">
+      <h2>إرسال رسالة خاصة</h2>
+      <div class="adm-compose">
+        <label>المستلم<select id="to"></select></label>
+        <label>نص الرسالة<textarea id="text" rows="5" maxlength="1000" placeholder="اكتب رسالتك هنا..."></textarea></label>
+        <small><span id="count">0</span> / 1000</small>
+        <button class="btn btn-primary" id="send" type="button"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> إرسال</button>
+        <p class="adm-note">لكل مستخدم رسالة واحدة؛ الإرسال من جديد يستبدل السابقة.</p>
+      </div>
+    </section>
+    <section class="adm-card">
+      <h2>الرسائل الحالية</h2>
+      <div class="wrap"><table><thead><tr><th>المستلم</th><th>الرسالة</th><th>تاريخ الإرسال</th><th>إجراءات</th></tr></thead><tbody id="messages"></tbody></table></div>
+    </section>
+  </div>
+
+  <div data-panel="results" hidden>
+    <section class="adm-card">
+      <h2>أحدث 50 نتيجة</h2>
+      <div class="wrap"><table><thead><tr><th>البريد</th><th>الاختبار</th><th>النتيجة</th><th>التاريخ</th></tr></thead><tbody id="results"></tbody></table></div>
+    </section>
+  </div>
+
+  <div data-panel="content" hidden>
+    <section class="adm-card">
+      <h2>رفع المحتوى إلى Firestore</h2>
+      <p class="adm-note">اختر ملف data.js من جهازك. يُرفع المحتوى ثم يُقرأ من الخادم ويُطابق مع ملفك. الملف نفسه لا يتغير.</p>
+      <input id="file" type="file" accept=".js" aria-label="ملف data.js">
+      <button class="btn btn-accent" id="upload" type="button"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> رفع ومطابقة</button>
+    </section>
+  </div>
 </main>
 <script type="module" src="js/admin.js"></script>
 </body>

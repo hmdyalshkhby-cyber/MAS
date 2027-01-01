@@ -71,6 +71,34 @@ function addAccountButtons(role) {
   });
 }
 
+/* رسالة المشرف الخاصة: تظهر حتى يضغط المستخدم "حسناً"؛ فشل قراءتها لا يؤثر على المنصة */
+async function showMessage(user) {
+  try {
+    const email = user.email.toLowerCase();
+    const snap = await getDocFromServer(doc(db, "messages", email));
+    if (!snap.exists()) return;
+    const { text, sentAt } = snap.data();
+    const stamp = String(sentAt?.toMillis?.() ?? text);
+    const key = `masar_msg_seen:${email}`;
+    if (localStorage.getItem(key) === stamp) return;
+
+    const box = document.createElement("dialog");
+    box.className = "user-msg";
+    box.setAttribute("aria-labelledby", "userMsgTitle");
+    box.innerHTML = `<span class="user-msg-icon"><i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i></span>
+      <h2 id="userMsgTitle">رسالة لك</h2><p dir="auto"></p>
+      <button type="button" class="btn btn-primary">حسناً</button>`;
+    box.querySelector("p").textContent = text;
+    /* نحفظ القراءة لحظة الضغط: حدث close يتأخر وقد يضيع إن انتقل المستخدم فورًا */
+    const seen = () => localStorage.setItem(key, stamp);
+    box.querySelector("button").onclick = () => { seen(); box.close(); };
+    box.addEventListener("cancel", seen);
+    box.addEventListener("close", () => { seen(); box.remove(); });
+    document.body.appendChild(box);
+    box.showModal();
+  } catch (e) { console.warn("تعذر عرض الرسالة", e.code || e.message); }
+}
+
 async function start() {
   const user = await currentUser();
   if (!user) return location.replace(`login.html?next=${encodeURIComponent(page + location.search)}`);
@@ -85,6 +113,7 @@ async function start() {
   /* سكربتات المنصة تنتظر DOMContentLoaded، وقد مضى: نعيد إطلاقه لها */
   document.dispatchEvent(new Event("DOMContentLoaded"));
   document.documentElement.classList.remove("auth-pending");
+  showMessage(user);
   /* خروج من تبويب آخر */
   auth.onAuthStateChanged((u) => { if (!u) location.replace("login.html"); });
 }
