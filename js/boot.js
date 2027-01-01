@@ -2,6 +2,7 @@
 import { auth, db, currentUser, getAccess, logout } from "./firebase.js";
 import { collection, doc, getDocFromServer, setDoc } from "https://www.gstatic.com/firebasejs/12.2.0/firebase-firestore.js";
 import { DATA_SOURCE } from "./firebase-config.js";
+import { showUpdates } from "./updates.js";
 
 const scripts = document.querySelector("script[data-scripts]").dataset.scripts.split(" ");
 const page = location.pathname.split("/").pop() || "index.html";
@@ -114,6 +115,7 @@ async function start() {
   document.dispatchEvent(new Event("DOMContentLoaded"));
   document.documentElement.classList.remove("auth-pending");
   showMessage(user);
+  showUpdates(user);
   /* خروج من تبويب آخر */
   auth.onAuthStateChanged((u) => { if (!u) location.replace("login.html"); });
 }
