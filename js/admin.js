@@ -10,7 +10,7 @@ const run = (fn) => async () => { try { await fn(); } catch (e) { say(`فشلت 
 const LABELS = {
   users: ["البريد", "الاسم", "الدور", "الحالة", "آخر دخول"],
   messages: ["المستلم", "الرسالة", "تاريخ الإرسال"],
-  results: ["البريد", "الاختبار", "النتيجة", "التاريخ"]
+  results: ["البريد", "الاختبار", "النتيجة", "المدة", "التاريخ"]
 };
 const when = (t, none) => (t?.toDate ? t.toDate().toLocaleString("ar-EG") : none);
 
@@ -60,12 +60,26 @@ function el(tag, cls, text) {
 }
 
 /* المحاولة محفوظة كاملة في الحقل json كما رآها الطالب */
+/* المدة محفوظة بالثواني داخل json؛ المحاولات القديمة لا تحتوي عليها */
+function durationOf(r) {
+  try {
+    const s = JSON.parse(r.json).duration;
+    return typeof s === "number" && s >= 0 ? s : null;
+  } catch (e) { return null; }
+}
+
+function formatDuration(s) {
+  if (s === null) return "غير مسجلة";
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+  return [h && `${h} س`, m && `${m} د`, `${s % 60} ث`].filter(Boolean).join(" و ");
+}
+
 function showAttempt(r) {
   let record;
   try { record = JSON.parse(r.json); } catch (e) { return say("لا توجد تفاصيل لهذه المحاولة."); }
   const c = record.counts || {};
   $("attTitle").textContent = r.title;
-  $("attMeta").textContent = `${r.email} • ${stamp(r.finishedAt)} • ${r.pct}% (${c.correct ?? "؟"} من ${c.total ?? "؟"})`;
+  $("attMeta").textContent = `${r.email} • ${stamp(r.finishedAt)} • ${r.pct}% (${c.correct ?? "؟"} من ${c.total ?? "؟"}) • المدة: ${formatDuration(durationOf(r))}`;
   $("attBody").replaceChildren(...(record.questions || []).map((q, i) => {
     const card = el("article", "adm-q");
     card.dataset.status = q.status;
@@ -110,7 +124,7 @@ async function showResults() {
   const request = ++latestRequest;
   $("resTitle").textContent = email ? "سجل اختبارات المستخدم" : "أحدث 50 نتيجة";
   $("resSummary").textContent = "";
-  $("results").replaceChildren(emptyRow("جارٍ التحميل...", 5));
+  $("results").replaceChildren(emptyRow("جارٍ التحميل...", 6));
   const results = collection(db, "results");
   /* سجل مستخدم واحد: كل محاولاته، ونرتبها هنا لتفادي الحاجة إلى فهرس مركّب */
   const snap = await getDocs(email ? query(results, where("email", "==", email)) : query(results, orderBy("finishedAt", "desc"), limit(50)));
@@ -120,10 +134,12 @@ async function showResults() {
   else if (list.length) {
     const average = Math.round(list.reduce((n, r) => n + r.pct, 0) / list.length);
     $("resSummary").textContent = `عدد الاختبارات: ${list.length} • المتوسط: ${average}% • أعلى نتيجة: ${Math.max(...list.map((r) => r.pct))}%`;
+    const times = list.map(durationOf).filter((s) => s !== null);
+    if (times.length) $("resSummary").textContent += ` • متوسط المدة: ${formatDuration(Math.round(times.reduce((n, s) => n + s, 0) / times.length))}`;
   }
   $("results").replaceChildren(...list.map((r) =>
-    row("results", [r.email, r.title, `${r.pct}%`, stamp(r.finishedAt)], [["التفاصيل", () => showAttempt(r)]])));
-  if (!list.length) $("results").replaceChildren(emptyRow(email ? "لم يحل هذا المستخدم أي اختبار بعد" : "لا توجد نتائج بعد", 5));
+    row("results", [r.email, r.title, `${r.pct}%`, formatDuration(durationOf(r)), stamp(r.finishedAt)], [["التفاصيل", () => showAttempt(r)]])));
+  if (!list.length) $("results").replaceChildren(emptyRow(email ? "لم يحل هذا المستخدم أي اختبار بعد" : "لا توجد نتائج بعد", 6));
 }
 
 let users = [];

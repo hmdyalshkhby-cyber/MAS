@@ -63,6 +63,7 @@ class QuizEngine {
     this.instant = Store.get(QUIZ_INSTANT_KEY, true);
     this.signature = JSON.stringify(this.source.map((q) => [q.question, q.options, q.correct]));
     this.restore();
+    this.watchTime();
     // محاولة انتهت لكن تعذر حفظها سابقًا (امتلاء التخزين): نعيد المحاولة
     if (this.finished && this.unsavedAt) this.saveToHistory(this.unsavedAt);
     this.render();
@@ -92,6 +93,31 @@ class QuizEngine {
     this.finished = false;
     this.attemptId = QuizHistory.newId(); // هوية المحاولة: تمنع تكرار حفظها
     this.unsavedAt = null;
+    this.elapsed = 0; // مدة الحل بالمللي ثانية
+    this.resumedAt = document.hidden ? null : Date.now();
+  }
+
+  /* ---------- مدة الحل: تُحسب فقط والصفحة ظاهرة أمام المستخدم ---------- */
+  tick() {
+    if (this.finished || this.resumedAt === null) return;
+    const now = Date.now();
+    if (this.elapsed !== null) this.elapsed += now - this.resumedAt;
+    this.resumedAt = now;
+  }
+
+  watchTime() {
+    const pause = () => {
+      this.tick();
+      this.resumedAt = null;
+      // نحدّث الوقت وحده: لا نكتب فوق إجابات أحدث (من تبويب آخر) ولا ننشئ محاولة لم تبدأ
+      const key = this.storageKey && `${this.storageKey}_attempt`;
+      const saved = key ? Store.get(key) : null;
+      if (saved && !saved.finished && saved.attemptId === this.attemptId) Store.set(key, { ...saved, elapsed: this.elapsed });
+    };
+    const resume = () => { if (!document.hidden && this.resumedAt === null) this.resumedAt = Date.now(); };
+    document.addEventListener("visibilitychange", () => (document.hidden ? pause() : resume()));
+    window.addEventListener("pagehide", pause);
+    window.addEventListener("pageshow", resume);
   }
 
   restore() {
@@ -100,15 +126,18 @@ class QuizEngine {
     if (!saved || saved.signature !== this.signature) return;
     // المحاولات المحفوظة قبل الخلط إجاباتها بالترتيب الأصلي
     this.applyOrder(saved.order || this.source.map((_, i) => i), saved.optionOrder);
+    // محاولة بدأت قبل إضافة التوقيت: مدتها غير معروفة
+    this.elapsed = saved.elapsed !== undefined ? saved.elapsed : null;
     ["current", "answers", "checked", "skipped", "finished", "attemptId", "unsavedAt"].forEach((k) => {
       if (saved[k] !== undefined) this[k] = saved[k];
     });
   }
 
   persist() {
+    this.tick();
     if (!this.storageKey) return;
-    const { signature, order, optionOrder, current, answers, checked, skipped, finished, attemptId, unsavedAt } = this;
-    Store.set(`${this.storageKey}_attempt`, { signature, order, optionOrder, current, answers, checked, skipped, finished, attemptId, unsavedAt });
+    const { elapsed, signature, order, optionOrder, current, answers, checked, skipped, finished, attemptId, unsavedAt } = this;
+    Store.set(`${this.storageKey}_attempt`, { signature, order, optionOrder, current, answers, checked, skipped, finished, attemptId, unsavedAt, elapsed });
   }
 
   correctList(i) {
@@ -343,6 +372,7 @@ class QuizEngine {
     const c = this.counts();
     const open = c.skipped + c.unanswered;
     if (open && !window.confirm(`لديك ${open} سؤال دون إجابة. هل تريد إنهاء الاختبار؟`)) return;
+    this.tick(); // نوقف العداد قبل إنهاء المحاولة
     this.finished = true;
     this.persist();
     if (this.storageKey) {
@@ -364,6 +394,7 @@ class QuizEngine {
       id: this.attemptId,
       title: this.title,
       finishedAt,
+      duration: this.elapsed === null ? null : Math.round(this.elapsed / 1000),
       counts: c,
       pct: Math.round((c.correct / c.total) * 100),
       questions: this.questions.map((q, i) => ({
