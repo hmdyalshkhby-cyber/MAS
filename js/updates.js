@@ -7,7 +7,7 @@ export function snapshot(data) {
     snap[key] = { title, q: (item.quiz || []).map((q) => hash(q.question)), v: (item.vocabulary || []).map((v) => hash(JSON.stringify(v))) };
   };
   (data.sections || []).forEach((s) => (s.lectures || []).forEach((l) => add(`s${s.id}-${l.id}`, `${s.title} - ${l.title}`, l)));
-  (data.languages || []).forEach((g) => add(`g${g.id}`, g.name || g.title || g.id, g));
+  (data.languages?.lectures || []).forEach((g) => add(`g${g.id}`, g.title, g));
   return snap;
 }
 
