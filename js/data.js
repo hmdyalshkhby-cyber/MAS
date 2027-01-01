@@ -349,7 +349,7 @@ const platformData = {
   {"question": "McDonald's is located in which city?", "options": ["Cairo (Pyramids Area)", "Cairo (Down Town Area)", "Luxor", "Aswan"], "correct": 2},
   {"question": "Sunflower Restaurant is located in which city?", "options": ["Aswan", "Luxor", "Cairo", "Minya"], "correct": 1},
   {"question": "El-kababgy Luxor is located in which city?", "options": ["Aswan", "Luxor", "Cairo", "Minya"], "correct": 1},
-  {"question": "Aswan Moon is located in which city?", "options": ["Luxor", "Cairo", "Aswan", "Qena"],"correct": 2},
+  {"question": "Moon Restaurant is located in which city?", "options": ["Luxor", "Cairo", "Aswan", "Qena"],"correct": 2},
   {"question": "Mezze Restaurant is located in which city?", "options": ["Aswan", "Luxor", "Cairo (Down Town Area)", "Cairo (Pyramids Area)"], "correct": 0},
   {"question": "Nubian Restaurant is located in which city?", "options": ["Cairo", "Luxor", "Aswan", "Hurghada"], "correct": 2}
                     ]
