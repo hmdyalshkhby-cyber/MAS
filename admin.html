@@ -74,8 +74,9 @@
 
   <div data-panel="results" hidden>
     <section class="adm-card">
-      <h2>أحدث 50 نتيجة</h2>
-      <div class="wrap"><table><thead><tr><th>البريد</th><th>الاختبار</th><th>النتيجة</th><th>التاريخ</th></tr></thead><tbody id="results"></tbody></table></div>
+      <div class="adm-head"><h2 id="resTitle">أحدث 50 نتيجة</h2><select id="resUser" aria-label="عرض سجل مستخدم"></select></div>
+      <p class="adm-summary" id="resSummary"></p>
+      <div class="wrap"><table><thead><tr><th>البريد</th><th>الاختبار</th><th>النتيجة</th><th>التاريخ</th><th>إجراءات</th></tr></thead><tbody id="results"></tbody></table></div>
     </section>
   </div>
 
@@ -88,6 +89,11 @@
     </section>
   </div>
 </main>
+<dialog class="adm-attempt" id="attempt" aria-labelledby="attTitle">
+  <div class="adm-att-head"><div><h2 id="attTitle"></h2><p id="attMeta"></p></div>
+    <button type="button" class="btn btn-ghost btn-sm" id="attClose">إغلاق</button></div>
+  <div id="attBody"></div>
+</dialog>
 <script type="module" src="js/admin.js"></script>
 </body>
 </html>

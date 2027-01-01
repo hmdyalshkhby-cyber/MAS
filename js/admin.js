@@ -1,4 +1,4 @@
-import { collection, doc, getDocs, getDocFromServer, setDoc, updateDoc, deleteDoc, writeBatch, query, orderBy, limit, serverTimestamp }
+import { collection, doc, getDocs, getDocFromServer, setDoc, updateDoc, deleteDoc, writeBatch, query, orderBy, limit, where, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/12.2.0/firebase-firestore.js";
 import { db, currentUser, getAccess } from "./firebase.js";
 
@@ -25,7 +25,6 @@ function row(table, cells, actions = []) {
     if (table === "users" && (i === 2 || i === 3)) span.className = `adm-pill ${c === "موقوف" ? "off" : c === "مفعّل" ? "on" : ""}`;
     td.appendChild(span);
   });
-  if (table === "results") return tr;
   const box = tr.insertCell();
   box.className = "adm-actions";
   actions.forEach(([label, fn]) => {
@@ -49,6 +48,66 @@ function openTab(name) {
   document.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = p.dataset.panel !== name; });
 }
 
+/* ---------- النتائج وسجل كل مستخدم ---------- */
+const stamp = (ms) => new Date(ms).toLocaleString("ar-EG");
+const STATUS = { correct: "صحيحة", wrong: "خاطئة", skipped: "متخطاة", unanswered: "غير مجابة" };
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) { e.textContent = text; e.dir = "auto"; }
+  return e;
+}
+
+/* المحاولة محفوظة كاملة في الحقل json كما رآها الطالب */
+function showAttempt(r) {
+  let record;
+  try { record = JSON.parse(r.json); } catch (e) { return say("لا توجد تفاصيل لهذه المحاولة."); }
+  const c = record.counts || {};
+  $("attTitle").textContent = r.title;
+  $("attMeta").textContent = `${r.email} • ${stamp(r.finishedAt)} • ${r.pct}% (${c.correct ?? "؟"} من ${c.total ?? "؟"})`;
+  $("attBody").replaceChildren(...(record.questions || []).map((q, i) => {
+    const card = el("article", "adm-q");
+    const top = el("div", "adm-q-top");
+    top.append(el("span", "", `السؤال ${i + 1}`), el("span", `adm-pill ${q.status === "correct" ? "on" : q.status === "wrong" ? "off" : ""}`, STATUS[q.status] || ""));
+    const list = el("ul");
+    const right = [].concat(q.correct), chosen = [].concat(q.answer || []);
+    q.options.forEach((option, j) => {
+      const item = el("li", right.includes(j) ? "right" : chosen.includes(j) ? "bad" : "");
+      item.append(el("span", "", String(option)));
+      if (chosen.includes(j)) item.append(el("b", "", "إجابته"));
+      if (right.includes(j)) item.append(el("b", "", "الصحيحة"));
+      list.appendChild(item);
+    });
+    card.append(top, el("h3", "", q.question), list);
+    return card;
+  }));
+  $("attempt").showModal();
+  $("attempt").scrollTop = 0;
+}
+
+let latestRequest = 0;
+async function showResults() {
+  const email = $("resUser").value;
+  const request = ++latestRequest;
+  $("resTitle").textContent = email ? "سجل اختبارات المستخدم" : "أحدث 50 نتيجة";
+  $("resSummary").textContent = "";
+  $("results").replaceChildren(emptyRow("جارٍ التحميل...", 5));
+  const results = collection(db, "results");
+  /* سجل مستخدم واحد: كل محاولاته، ونرتبها هنا لتفادي الحاجة إلى فهرس مركّب */
+  const snap = await getDocs(email ? query(results, where("email", "==", email)) : query(results, orderBy("finishedAt", "desc"), limit(50)));
+  if (request !== latestRequest) return;
+  const list = snap.docs.map((d) => d.data()).sort((a, b) => b.finishedAt - a.finishedAt);
+  if (!email) $("stResults").textContent = list.length;
+  else if (list.length) {
+    const average = Math.round(list.reduce((n, r) => n + r.pct, 0) / list.length);
+    $("resSummary").textContent = `عدد الاختبارات: ${list.length} • المتوسط: ${average}% • أعلى نتيجة: ${Math.max(...list.map((r) => r.pct))}%`;
+  }
+  $("results").replaceChildren(...list.map((r) =>
+    row("results", [r.email, r.title, `${r.pct}%`, stamp(r.finishedAt)], [["التفاصيل", () => showAttempt(r)]])));
+  if (!list.length) $("results").replaceChildren(emptyRow(email ? "لم يحل هذا المستخدم أي اختبار بعد" : "لا توجد نتائج بعد", 5));
+}
+
 let users = [];
 let messages = [];
 
@@ -57,7 +116,10 @@ function drawUsers(me) {
   const shown = users.filter((d) => `${d.id} ${d.data().name || ""}`.toLowerCase().includes(q));
   $("users").replaceChildren(...shown.map((d) => {
     const u = d.data();
-    const actions = [["رسالة", () => { $("to").value = d.id; openTab("messages"); $("text").focus(); }]];
+    const actions = [
+      ["السجل", async () => { $("resUser").value = d.id; openTab("results"); await showResults(); }],
+      ["رسالة", () => { $("to").value = d.id; openTab("messages"); $("text").focus(); }]
+    ];
     if (d.id !== me) actions.push(
       [u.active ? "إيقاف" : "تفعيل", async () => { await updateDoc(d.ref, { active: !u.active }); await showUsers(me); }],
       ["حذف", async () => {
@@ -85,6 +147,9 @@ async function showUsers(me) {
     return new Option(name ? `${name} — ${d.id}` : d.id, d.id);
   }));
   $("to").value = users.some((d) => d.id === picked) ? picked : "";
+  const viewed = $("resUser").value;
+  $("resUser").replaceChildren(new Option("كل المستخدمين", ""), ...[...$("to").options].slice(1).map((o) => new Option(o.text, o.value)));
+  $("resUser").value = users.some((d) => d.id === viewed) ? viewed : "";
   drawUsers(me);
 }
 
@@ -140,6 +205,8 @@ async function start() {
 
   document.querySelectorAll("[data-tab]").forEach((b) => { b.onclick = () => openTab(b.dataset.tab); });
   $("search").oninput = () => drawUsers(me);
+  $("resUser").onchange = run(showResults);
+  $("attClose").onclick = () => $("attempt").close();
   $("text").oninput = () => { $("count").textContent = $("text").value.length; };
   $("send").onclick = run(async () => {
     const to = $("to").value;
@@ -167,13 +234,7 @@ async function start() {
 
   await showUsers(me);
   await showMessages();
-  const res = await getDocs(query(collection(db, "results"), orderBy("finishedAt", "desc"), limit(50)));
-  $("stResults").textContent = res.docs.length;
-  $("results").replaceChildren(...res.docs.map((d) => {
-    const r = d.data();
-    return row("results", [r.email, r.title, `${r.pct}%`, new Date(r.finishedAt).toLocaleString("ar-EG")]);
-  }));
-  if (!res.docs.length) $("results").replaceChildren(emptyRow("لا توجد نتائج بعد", 4));
+  await showResults();
 }
 
 start().catch((e) => { say(`تعذر التحميل: ${e.code || e.message}`); document.documentElement.classList.remove("auth-pending"); });

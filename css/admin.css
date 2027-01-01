@@ -68,3 +68,22 @@
   .adm-page td.adm-actions{justify-content:flex-start;flex-wrap:wrap;white-space:normal}
   .adm-page td.adm-empty{display:block}
 }
+
+/* سجل الاختبارات وتفاصيل المحاولة */
+#resUser{min-width:0;width:min(100%,340px)}
+.adm-summary{margin-bottom:10px;font-weight:700;color:var(--color-text-muted)}
+.adm-summary:empty{display:none}
+.adm-attempt{margin:auto;width:min(94vw,720px);max-height:88vh;overflow-y:auto;padding:0 18px 18px;color:var(--color-text);background:var(--color-bg-alt);border:1px solid var(--color-border);border-radius:20px;box-shadow:var(--shadow-lg)}
+.adm-attempt::backdrop{background:rgb(20 6 52/.65);backdrop-filter:blur(4px)}
+.adm-att-head{position:sticky;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 0 12px;background:var(--color-bg-alt)}
+.adm-att-head h2{font-size:18px;color:var(--color-primary)}
+.adm-att-head p{font-size:13px;color:var(--color-text-muted);overflow-wrap:anywhere}
+.adm-q{margin-bottom:12px;padding:16px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:14px}
+.adm-q-top{display:flex;justify-content:space-between;font-size:13px;color:var(--color-text-soft)}
+.adm-q h3{margin:8px 0 10px;font-size:15.5px;line-height:1.7;overflow-wrap:anywhere}
+.adm-q ul{list-style:none;display:grid;gap:6px}
+.adm-q li{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--color-border);border-radius:10px;font-size:14px}
+.adm-q li span{flex:1;overflow-wrap:anywhere}
+.adm-q li b{font-size:12px;white-space:nowrap}
+.adm-q li.right{background:var(--color-success-tint);border-color:var(--color-success)}
+.adm-q li.bad{background:var(--color-danger-tint);border-color:var(--color-danger)}
