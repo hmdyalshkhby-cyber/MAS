@@ -67,7 +67,9 @@ class QuizEngine {
     // محاولة انتهت لكن تعذر حفظها سابقًا (امتلاء التخزين): نعيد المحاولة
     if (this.finished && this.unsavedAt) this.saveToHistory(this.unsavedAt);
     this.render();
-    this.announce();
+    /* نحفظ المحاولة بمجرد فتحها: تبقى هويتها ثابتة بعد التحديث، فلا تتكرر في اللوحة */
+    if (this.finished) this.announce();
+    else if (this.source.length) this.persist();
   }
 
   /* يُبلغ boot.js بحالة المحاولة ليحفظ غير المسلّمة في الخادم */

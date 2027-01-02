@@ -79,7 +79,6 @@ function syncDrafts(user) {
         if (owner) deleteDoc(ref(id)).then(() => localStorage.removeItem(flag)).catch(warn);
         return;
       }
-      if (!quiz.answers.some((a) => a.length)) return; // فتح الاختبار فقط لا يُسجَّل
       localStorage.setItem(flag, user.uid);
       const record = quiz.snapshot(Date.now());
       pending.set(id, { uid: user.uid, email: user.email, title: String(record.title), updatedAt: record.finishedAt, json: JSON.stringify(record) });
