@@ -10,7 +10,8 @@ const run = (fn) => async () => { try { await fn(); } catch (e) { say(`فشلت 
 const LABELS = {
   users: ["البريد", "الاسم", "الدور", "الحالة", "آخر دخول"],
   messages: ["المستلم", "الرسالة", "تاريخ الإرسال"],
-  results: ["البريد", "الاختبار", "النتيجة", "المدة", "التاريخ"]
+  results: ["البريد", "الاختبار", "النتيجة", "المدة", "التاريخ"],
+  drafts: ["البريد", "الاختبار", "تمت الإجابة", "المدة", "آخر نشاط"]
 };
 const when = (t, none) => (t?.toDate ? t.toDate().toLocaleString("ar-EG") : none);
 
@@ -89,7 +90,9 @@ function showAttempt(r) {
   try { record = JSON.parse(r.json); } catch (e) { return say("لا توجد تفاصيل لهذه المحاولة."); }
   const c = record.counts || {};
   $("attTitle").textContent = r.title;
-  $("attMeta").textContent = `${r.email} • ${stamp(r.finishedAt)} • ${r.pct}% (${c.correct ?? "؟"} من ${c.total ?? "؟"}) • المدة: ${durationLabel(r)}`;
+  $("attMeta").textContent = r.updatedAt
+    ? `${r.email} • لم يُسلَّم • آخر نشاط ${stamp(r.updatedAt)} • أجاب ${c.answered} من ${c.total} (الصحيح ${c.correct}) • المدة: ${durationLabel(r)}`
+    : `${r.email} • ${stamp(r.finishedAt)} • ${r.pct}% (${c.correct ?? "؟"} من ${c.total ?? "؟"}) • المدة: ${durationLabel(r)}`;
   $("attBody").replaceChildren(...(record.questions || []).map((q, i) => {
     const card = el("article", "adm-q");
     card.dataset.status = q.status;
@@ -128,6 +131,34 @@ function showAttempt(r) {
   pick("all");
 }
 
+function answeredOf(r) {
+  try { const c = JSON.parse(r.json).counts; return `${c.answered} من ${c.total}`; } catch (e) { return "—"; }
+}
+
+let latestDraftRequest = 0;
+async function showDrafts() {
+  const email = $("resUser").value;
+  const request = ++latestDraftRequest;
+  let docs;
+  try {
+    const drafts = collection(db, "drafts");
+    docs = (await getDocs(email ? query(drafts, where("email", "==", email)) : query(drafts, orderBy("updatedAt", "desc"), limit(50)))).docs;
+  } catch (e) {
+    $("drafts").replaceChildren(emptyRow("تعذر قراءة المحاولات. انشر قواعد Firestore الجديدة أولًا.", 6));
+    return;
+  }
+  if (request !== latestDraftRequest) return;
+  docs = [...docs].sort((a, b) => b.data().updatedAt - a.data().updatedAt);
+  $("drafts").replaceChildren(...docs.map((d) => {
+    const r = d.data();
+    return row("drafts", [r.email, r.title, answeredOf(r), durationLabel(r), stamp(r.updatedAt)], [
+      ["التفاصيل", () => showAttempt(r)],
+      ["حذف", async () => { if (confirm(`حذف هذه المحاولة غير المسلّمة لـ ${r.email}؟`)) { await deleteDoc(d.ref); await showDrafts(); } }]
+    ]);
+  }));
+  if (!docs.length) $("drafts").replaceChildren(emptyRow("لا توجد محاولات غير مسلّمة", 6));
+}
+
 let latestRequest = 0;
 async function showResults() {
   const email = $("resUser").value;
@@ -161,7 +192,7 @@ function drawUsers(me) {
   $("users").replaceChildren(...shown.map((d) => {
     const u = d.data();
     const actions = [
-      ["السجل", async () => { $("resUser").value = d.id; openTab("results"); await showResults(); }],
+      ["السجل", async () => { $("resUser").value = d.id; openTab("results"); await Promise.all([showResults(), showDrafts()]); }],
       ["رسالة", () => { $("to").value = d.id; openTab("messages"); $("text").focus(); }]
     ];
     if (d.id !== me) actions.push(
@@ -249,7 +280,7 @@ async function start() {
 
   document.querySelectorAll("[data-tab]").forEach((b) => { b.onclick = () => openTab(b.dataset.tab); });
   $("search").oninput = () => drawUsers(me);
-  $("resUser").onchange = run(showResults);
+  $("resUser").onchange = run(async () => { await Promise.all([showResults(), showDrafts()]); });
   $("attClose").onclick = () => $("attempt").close();
   $("text").oninput = () => { $("count").textContent = $("text").value.length; };
   $("send").onclick = run(async () => {
@@ -279,6 +310,7 @@ async function start() {
   await showUsers(me);
   await showMessages();
   await showResults();
+  await showDrafts();
 }
 
 start().catch((e) => { say(`تعذر التحميل: ${e.code || e.message}`); document.documentElement.classList.remove("auth-pending"); });

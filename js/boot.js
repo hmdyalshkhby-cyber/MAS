@@ -1,6 +1,6 @@
 /* بوابة الصفحات: دخول ← تحقق من الصلاحية ← تحميل المحتوى ← تشغيل سكربتات المنصة كما هي */
 import { auth, db, currentUser, getAccess, logout } from "./firebase.js";
-import { collection, doc, getDocFromServer, setDoc } from "https://www.gstatic.com/firebasejs/12.2.0/firebase-firestore.js";
+import { collection, doc, getDocFromServer, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/12.2.0/firebase-firestore.js";
 import { DATA_SOURCE } from "./firebase-config.js";
 import { showUpdates } from "./updates.js";
 
@@ -49,6 +49,48 @@ function syncHistory(user) {
     return ok;
   };
   history.list().filter((r) => r.ownerUid === user.uid).forEach((r) => upload(user, r));
+}
+
+/* المحاولات غير المسلّمة: تُرفع إلى drafts أثناء الحل وتُحذف عند التسليم.
+   أي فشل هنا لا يؤثر على الاختبار نفسه */
+function syncDrafts(user) {
+  const timers = new Map(), pending = new Map();
+  const ref = (id) => doc(db, "drafts", `${user.uid}_${id}`);
+  const warn = (e) => console.warn("لم تُحفظ المسودة", e.code || e.message);
+  const send = (id) => {
+    const data = pending.get(id);
+    pending.delete(id);
+    clearTimeout(timers.get(id));
+    timers.delete(id);
+    if (data) setDoc(ref(id), data).catch(warn);
+  };
+
+  document.addEventListener("masar:attempt", ({ detail: quiz }) => {
+    try {
+      const id = quiz.attemptId;
+      const flag = `masar_draft:${id}`;
+      const owner = localStorage.getItem(flag);
+      if (owner && owner !== user.uid) return; // جهاز مشترك
+      if (quiz.finished) {
+        pending.delete(id);
+        clearTimeout(timers.get(id));
+        timers.delete(id);
+        /* نزيل العلامة بعد نجاح الحذف فقط، لنعيد المحاولة لاحقًا إن فشل */
+        if (owner) deleteDoc(ref(id)).then(() => localStorage.removeItem(flag)).catch(warn);
+        return;
+      }
+      if (!quiz.answers.some((a) => a.length)) return; // فتح الاختبار فقط لا يُسجَّل
+      localStorage.setItem(flag, user.uid);
+      const record = quiz.snapshot(Date.now());
+      pending.set(id, { uid: user.uid, email: user.email, title: String(record.title), updatedAt: record.finishedAt, json: JSON.stringify(record) });
+      if (!timers.has(id)) timers.set(id, setTimeout(() => send(id), 4000));
+    } catch (e) { warn(e); }
+  });
+
+  /* عند مغادرة الصفحة نرسل آخر حالة فورًا */
+  const flush = () => [...pending.keys()].forEach(send);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) flush(); });
+  addEventListener("pagehide", flush);
 }
 
 function addAccountButtons(role) {
@@ -110,6 +152,7 @@ async function start() {
   await loadData();
   for (const name of scripts) await loadScript(name);
   syncHistory(user);
+  syncDrafts(user);
   addAccountButtons(access.role);
   /* سكربتات المنصة تنتظر DOMContentLoaded، وقد مضى: نعيد إطلاقه لها */
   document.dispatchEvent(new Event("DOMContentLoaded"));

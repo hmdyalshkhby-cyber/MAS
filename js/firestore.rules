@@ -54,6 +54,19 @@ service cloud.firestore {
         && request.resource.data.sentAt == request.time;
     }
 
+    // اختبارات بدأها المستخدم ولم يسلّمها بعد
+    match /drafts/{id} {
+      allow read: if admin();
+      allow create, update: if allowed()
+        && id.matches(request.auth.uid + '_.*')
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'title', 'updatedAt', 'json'])
+        && request.resource.data.updatedAt is number
+        && request.resource.data.json is string;
+      allow delete: if admin() || (allowed() && id.matches(request.auth.uid + '_.*'));
+    }
+
     match /results/{id} {
       allow read: if admin() || (allowed() && resource.data.uid == request.auth.uid);
       allow create: if allowed()

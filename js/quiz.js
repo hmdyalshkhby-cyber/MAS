@@ -67,6 +67,12 @@ class QuizEngine {
     // محاولة انتهت لكن تعذر حفظها سابقًا (امتلاء التخزين): نعيد المحاولة
     if (this.finished && this.unsavedAt) this.saveToHistory(this.unsavedAt);
     this.render();
+    this.announce();
+  }
+
+  /* يُبلغ boot.js بحالة المحاولة ليحفظ غير المسلّمة في الخادم */
+  announce() {
+    document.dispatchEvent(new CustomEvent("masar:attempt", { detail: this }));
   }
 
   /* ---------- state ---------- */
@@ -141,6 +147,7 @@ class QuizEngine {
     if (!this.storageKey) return;
     const { elapsed, durationPartial, signature, order, optionOrder, current, answers, checked, skipped, finished, attemptId, unsavedAt } = this;
     Store.set(`${this.storageKey}_attempt`, { signature, order, optionOrder, current, answers, checked, skipped, finished, attemptId, unsavedAt, elapsed, durationPartial });
+    this.announce();
   }
 
   correctList(i) {
@@ -371,10 +378,36 @@ class QuizEngine {
     $("#qSubmit", side).addEventListener("click", () => this.submitQuiz());
   }
 
+  /* نافذة تأكيد داخل الصفحة: window.confirm تحجبه بعض المتصفحات فيبدو الزر معطلًا */
+  confirmSubmit(open) {
+    const box = document.createElement("dialog");
+    if (!box.showModal) return this.finishQuiz(); // متصفح قديم: نسلّم مباشرة
+    box.className = "user-msg qx-confirm";
+    box.setAttribute("aria-labelledby", "qxConfirmTitle");
+    box.innerHTML = `<span class="user-msg-icon"><i class="fa-solid fa-circle-question" aria-hidden="true"></i></span>
+      <h2 id="qxConfirmTitle">تسليم الاختبار؟</h2>
+      <p>لديك ${open} سؤال دون إجابة.</p>
+      <div class="qx-confirm-actions">
+        <button type="button" class="btn btn-primary" data-yes>تسليم الآن</button>
+        <button type="button" class="btn btn-ghost" data-no>متابعة الحل</button>
+      </div>`;
+    box.querySelector("[data-yes]").onclick = () => { box.close(); box.remove(); this.finishQuiz(); };
+    box.querySelector("[data-no]").onclick = () => box.close();
+    box.addEventListener("close", () => box.remove());
+    document.body.appendChild(box);
+    box.showModal();
+  }
+
   submitQuiz() {
     const c = this.counts();
     const open = c.skipped + c.unanswered;
-    if (open && !window.confirm(`لديك ${open} سؤال دون إجابة. هل تريد إنهاء الاختبار؟`)) return;
+    if (open) return this.confirmSubmit(open);
+    this.finishQuiz();
+  }
+
+  finishQuiz() {
+    if (this.finished) return;
+    const c = this.counts();
     this.tick(); // نوقف العداد قبل إنهاء المحاولة
     this.finished = true;
     this.persist();
